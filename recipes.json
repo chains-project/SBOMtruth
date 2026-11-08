@@ -113,6 +113,17 @@
             "scratch": true,
             "maketarget": false
         },
+        "emptydelete": {
+            "name": "whiteout",
+            "friendly": "Add whiteout files to test scanners reading old image layers",
+            "copy": [
+                {"path": "empty", "target": "/app/.wh.package.json"},
+                {"path": "empty", "target": "/app/.wh.package-lock.json"},
+                {"path": "empty", "target": "/var/lib/dpkg/.wh.status"},
+                {"path": "empty", "target": "/app/.wh.Cargo.toml"},
+                {"path": "empty", "target": "/app/.wh.Cargo.lock"}
+            ]
+        },
         "extract": {
             "name": "extract",
             "friendly": "Primary ground truth extraction",
@@ -261,7 +272,7 @@
         {
             "name": "empty",
             "base": "scratch",
-            "confounders": ["emptyextract"],
+            "confounders": ["emptyextract", "emptydelete"],
             "files": [
                 {"path": "package.json", "target": "/app/package.json"},
                 {"path": "package-lock.json", "target": "/app/package-lock.json"},
