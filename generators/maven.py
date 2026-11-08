@@ -87,10 +87,16 @@ def install(ls: list[str], rname: str) -> list[str]:
     ]
 
 def collect_internal(ls: list[dict], obj: dict, src: str) -> None:
-    n = obj["groupId"] + ":" + obj["artifactId"]
+    n = obj["groupId"] + ":" + obj["artifactId"] # Syft, and base name
     v = obj["version"]
 
-    ls.append({"name": n, "version": v, "source": src, "accepted": [obj["artifactId"]]})
+    accepted = [
+      obj["artifactId"], # Trivy
+      obj["groupId"] + "/" + obj["artifactId"], # Docker Scout
+      # No false positives of Maven dependencies from sbom-tool or bom to inform naming scheme
+    ]
+
+    ls.append({"name": n, "version": v, "source": src, "accepted": accepted})
 
     if "children" in obj:
         for child in obj["children"]:

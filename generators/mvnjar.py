@@ -15,6 +15,12 @@ def collect(f, src: str) -> list[dict]:
 
         if not artifact:
             continue
-        lst.append({"name": group + ":" + artifact, "version": version, "source": src, "accepted": [artifact]})
+
+        accepted = [
+            artifact, # Trivy
+            group + "/" + artifact, # Docker Scout
+        ]
+
+        lst.append({"name": group + ":" + artifact, "version": version, "source": src, "accepted": accepted})
 
     return lst
