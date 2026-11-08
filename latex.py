@@ -2,8 +2,11 @@
 
 import json
 
-scannerMap = {"syft": "Syft", "trivy": "Trivy", "sbomtool": "sbom-tool", "bom": "bom", "scout": "Docker scout"}
+scannerMap = {"syft": "Syft", "trivy": "Trivy", "sbomtool": "sbom-tool", "bom": "bom", "scout": "Scout", "truth": "GT"}
 mergeSources = {"npmcore": "npm", "mvnjar": "maven"}
+
+# global variable to hold ground truths
+truths = {}
 
 def latexTable(f, rows, image, target) -> None:
     sectionEnds = []
@@ -14,6 +17,8 @@ def latexTable(f, rows, image, target) -> None:
         for col in range(len(rows[row])):
             if type(rows[row][col]) == float:
                 rows[row][col] = f"${round(rows[row][col] * 100, 1)}\\%$"
+            else:
+                rows[row][col] = str(rows[row][col])
 
             # make first row bold
             if (row == 0) and rows[row][col] != "":
@@ -95,6 +100,17 @@ def collectRecalls(instance: dict) -> dict:
 
     return out
 
+def getTruth(recipe: str) -> dict:
+    global truths
+
+    if recipe not in truths:
+
+        with open(f"out/{recipe}/truth.json", "r") as f:
+            gt = json.load(f)
+            truths[recipe] = gt
+
+    return truths[recipe]
+
 def printLatex(results: dict) -> None:
     output = {}
 
@@ -112,8 +128,21 @@ def printLatex(results: dict) -> None:
             if distro not in output[lang][target]:
                 output[lang][target][distro] = {}
 
+            truth = getTruth(recipe)
+            total = len(truth)
+            perSource = {"Count": total, "Precision": "N/A", "Recall": total, }
+            for entry in truth:
+                transformedSource = mergeSources[entry["source"]] if entry["source"] in mergeSources else entry["source"]
+                transformedSource = f"Recall ({transformedSource})"
+                if transformedSource not in perSource:
+                    perSource[transformedSource] = 0
+                perSource[transformedSource] += 1
+
+            output[lang][target][distro]["truth"] = perSource
+
             for scanner in results[recipe][target]:
                 recalls = {}
+                recalls["Count"] = results[recipe][target][scanner]["fp"] + results[recipe][target][scanner]["tp"]
                 recalls["Precision"] = results[recipe][target][scanner]["precision"]
                 recalls["Recall"] = results[recipe][target][scanner]["recall"]
                 r2 = collectRecalls(results[recipe][target][scanner])
@@ -142,7 +171,7 @@ def printLatex(results: dict) -> None:
                             inv[measure][scanner] = scanners[scanner][measure]
 
                     insideRows = [["", measure] + [inv[measure][scanner] if scanner in inv[measure] else "N/A" for scanner in scans] for measure in inv]
-                    insideRows[0][0] = f"\\multirow{{{len(insideRows)}}}{{4em}}{{{distro}}}"
+                    insideRows[0][0] = f"\\multirow{{{len(insideRows)}}}{{4em}}{{{distro.capitalize()}}}"
 
                     rows.extend(insideRows)
                 latexTable(f, rows, lang, target)
