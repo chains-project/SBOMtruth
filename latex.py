@@ -1,0 +1,157 @@
+#! /usr/bin/env python3
+
+import json
+
+scannerMap = {"syft": "Syft", "trivy": "Trivy", "sbomtool": "sbom-tool", "bom": "bom", "scout": "Docker scout"}
+mergeSources = {"npmcore": "npm", "mvnjar": "maven"}
+
+def latexTable(f, rows, image, target) -> None:
+    sectionEnds = []
+    for row in range(len(rows)):
+        if rows[row][0] not in ["Base", ""]:
+            sectionEnds.append(row-1)
+
+        for col in range(len(rows[row])):
+            if type(rows[row][col]) == float:
+                rows[row][col] = f"${round(rows[row][col] * 100, 1)}\\%$"
+
+            # make first row bold
+            if (row == 0) and rows[row][col] != "":
+                rows[row][col] = f"\\textbf{{{rows[row][col]}}}"
+
+    cols = len(rows[0])
+
+    compacted = []
+    for row in range(len(rows)):
+        ending = f"\\cline{{2-{len(rows[row])}}}" if row not in sectionEnds and row != len(rows)-1 else "\\hline"
+        compacted.append("\t\t\t" + " & ".join(rows[row]) + " \\\\ " + ending)
+
+    rqguess = "rq2" if target == "base" else "rq3"
+
+    preamble = f"""\\begin{{table}}[!ht]
+    \\begin{{center}}
+        \\caption{{Results for {image} - {target}}}
+        \\label{{{f"tab:res-{rqguess}-{image}{f"-{target}" if rqguess == "rq3" else ""}"}}}
+        \\begin{{tabular}}{{{f"|{"|".join(["l" for _ in range(cols)])}|"}}}
+            \\hline
+"""
+    postamble = """        \\end{tabular}
+    \\end{center}
+\\end{table}
+"""
+
+    f.write(f"{image} - {target}")
+    f.write("\n")
+    f.write(preamble)
+    for row in compacted:
+        f.write(row)
+        f.write("\n")
+    f.write(postamble)
+    f.write("\n\n")
+
+def collectRecalls(instance: dict) -> dict:
+    tps = {}
+    fns = {}
+    sources = set()
+
+    for tp in instance["tp_list"]:
+        if tp["source"] not in sources:
+            sources.add(tp["source"])
+        if tp["source"] not in tps:
+            tps[tp["source"]] = 0
+        tps[tp["source"]] += 1
+
+    for fn in instance["fn_list"]:
+        if fn["source"] not in sources:
+            sources.add(fn["source"])
+        if fn["source"] not in fns:
+            fns[fn["source"]] = 0
+        fns[fn["source"]] += 1
+
+    for source in sources:
+        if source in mergeSources:
+            target = mergeSources[source]
+            if source in tps:
+                if target not in tps:
+                    tps[target] = 0
+                tps[target] += tps[source]
+                del tps[source]
+
+            if source in fns:
+                if target not in fns:
+                    fns[target] = 0
+                fns[target] += fns[source]
+                del fns[source]
+
+    for source in mergeSources:
+        if source in sources:
+            sources.remove(source)
+
+    out = {}
+    for source in sources:
+        tp = tps[source] if source in tps else 0
+        fn = fns[source] if source in fns else 0
+        out[f"Recall ({source})"] = tp / (tp + fn) if tp + fn > 0 else 0
+
+    return out
+
+def printLatex(results: dict) -> None:
+    output = {}
+
+    for recipe in results:
+        recipeParts = recipe.split("-")
+        lang = "-".join(recipeParts[:-1]) if len(recipeParts) > 1 else recipe
+        distro = recipeParts[-1] if len(recipeParts) > 1 else "default"
+
+        if lang not in output:
+            output[lang] = {}
+
+        for target in results[recipe]:
+            if target not in output[lang]:
+                output[lang][target] = {}
+            if distro not in output[lang][target]:
+                output[lang][target][distro] = {}
+
+            for scanner in results[recipe][target]:
+                recalls = {}
+                recalls["Precision"] = results[recipe][target][scanner]["precision"]
+                recalls["Recall"] = results[recipe][target][scanner]["recall"]
+                r2 = collectRecalls(results[recipe][target][scanner])
+                if len(r2) > 1:
+                    recalls.update(r2)
+
+                output[lang][target][distro][scanner] = recalls
+
+    with open("latex.txt", "w") as f:
+        for lang in output:
+            for target in output[lang]:
+                rows = []
+                # extract sbom scanners for this image-lang-target
+                scans = list(list(output[lang][target].values())[0].keys())
+                rows.append(["Base", "Measure"] + [scannerMap[sc] for sc in scans]) # first row
+
+                for distro in output[lang][target]:
+                    inv = {}
+                    scanners = output[lang][target][distro]
+
+                    # invert from scanner -> measure to measure -> scanner
+                    for scanner in scanners:
+                        for measure in scanners[scanner]:
+                            if measure not in inv:
+                                inv[measure] = {}
+                            inv[measure][scanner] = scanners[scanner][measure]
+
+                    insideRows = [["", measure] + [inv[measure][scanner] if scanner in inv[measure] else "N/A" for scanner in scans] for measure in inv]
+                    insideRows[0][0] = f"\\multirow{{{len(insideRows)}}}{{4em}}{{{distro}}}"
+
+                    rows.extend(insideRows)
+                latexTable(f, rows, lang, target)
+
+def main() -> None:
+    with open("report.json", "r") as f:
+        report = json.load(f)
+
+    printLatex(report)
+
+if __name__ == "__main__":
+    main()
