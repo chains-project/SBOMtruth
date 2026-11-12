@@ -22,6 +22,7 @@ truthMap = {
     "mvn.json": (maven, "maven"),
     "mvnjar.txt": (mvnjar, "mvnjar"),
     "rust.json": (rust, "rust"),
+    "rustcrates.jsonl": (rust, "rustcrates"),
     "go.txt": (go, "go"),
 }
 

@@ -200,7 +200,16 @@
             "friendly": "run cargo metadata for rustapp",
             "maketarget": false,
             "run": [
-                "cargo metadata --format-version 1 --manifest-path /rustapp/Cargo.toml > /gt/rust.json"
+                "cargo metadata --format-version 1 --filter-platform \"$(rustc --print host-tuple)\" --manifest-path /rustapp/Cargo.toml > /gt/rust.json"
+            ]
+        },
+        "rustcratedeps": {
+            "name": "prep",
+            "friendly": "Run cargo metadata for installed crates",
+            "maketarget": false,
+            "run": [
+                "cargo install --list | awk '/^[^ ]/ {gsub(/^v|:$/, \"\", $2); print $1 \"-\" $2}' > /tmp/crates.txt",
+                "find /usr/local/cargo/registry/src -name Cargo.toml | grep -Ff /tmp/crates.txt | xargs -I {} cargo metadata --locked --format-version 1 --filter-platform \"$(rustc --print host-tuple)\" --manifest-path {} >> /gt/rustcrates.jsonl"
             ]
         },
         "rustbuildaudit": {
@@ -324,10 +333,10 @@
             },
             "run": {
                 "after": [
-                "cargo install cargo-auditable cargo-audit"
+                "cargo install --locked cargo-auditable cargo-audit"
                 ]
             },
-            "confounders": ["rustdep", "extract", "extractprep", "rustbuildaudit", "striprust"]
+            "confounders": ["rustdep", "rustcratedeps", "extract", "extractprep", "rustbuildaudit", "striprust"]
         },
         {
             "name": "debian",

@@ -9,10 +9,13 @@ def install(ls: list[str], _rname: str) -> list[str]:
         ]
 
 def collect(f, src: str) -> list[dict]:
-    obj = json.load(f)
-    l = []
+    lines = f.readlines()
 
-    for pkg in obj["packages"]:
-        l.append({"name": pkg["name"], "version": pkg["version"], "source": src})
+    l = []
+    for line in lines:
+        obj = json.loads(line)
+
+        for pkg in obj["packages"]:
+            l.append({"name": pkg["name"], "version": pkg["version"], "source": src})
 
     return l

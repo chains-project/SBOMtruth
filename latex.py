@@ -3,7 +3,7 @@
 import json
 
 scannerMap = {"syft": "Syft", "trivy": "Trivy", "sbomtool": "sbom-tool", "bom": "bom", "scout": "Scout", "truth": "GT"}
-mergeSources = {"npmcore": "npm", "mvnjar": "maven"}
+mergeSources = {"npmcore": "npm", "mvnjar": "maven", "rustcrates": "rust"}
 
 # global variable to hold ground truths
 truths = {}
