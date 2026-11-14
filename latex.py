@@ -5,9 +5,6 @@ import json
 scannerMap = {"syft": "Syft", "trivy": "Trivy", "sbomtool": "sbom-tool", "bom": "bom", "scout": "Scout", "truth": "GT"}
 mergeSources = {"npmcore": "npm", "mvnjar": "maven", "rustcrates": "rust"}
 
-# global variable to hold ground truths
-truths = {}
-
 def latexTable(f, rows, image, target) -> None:
     sectionEnds = []
     for row in range(len(rows)):
@@ -24,24 +21,52 @@ def latexTable(f, rows, image, target) -> None:
             if (row == 0) and rows[row][col] != "":
                 rows[row][col] = f"\\textbf{{{rows[row][col]}}}"
 
-    cols = len(rows[0])
+    # make first row into two rows (so that generator heading can live above the generators)
+    # first 3 columns are always base-measure-truth, rest are generators
+    firstRow = [f"\\multirow{{2}}{{{"2em" if "GT" in t else "3em"}}}{{{t}}}" for t in rows[0][0:3]] + [f"\\multicolumn{{{len(rows[0])-3}}}{{c|}}{{Generator}}"]
+    rows.insert(0, firstRow)
+    rows[1][0:3] = ["", "", ""]
+    sectionEnds = [n+1 for n in sectionEnds]
+
+    # break up measure columns into multiple logical columns to separate ecosystem recalls in a nicer way
+    for r in range(len(rows)):
+        row = rows[r]
+        if row[1] == "Recall":
+            endidx = r + 1
+            while endidx < len(rows) and "Recall" in rows[endidx][1]:
+                endidx += 1
+            row[1:2] = [f"\\multirow{{{endidx - r}}}{{2.5em}}{{Recall}}", "Total"]
+            pass
+        elif "---" in row[1]:
+            row[1:2] = ["", row[1].split("---")[-1]]
+            pass
+        else:
+            row[1] = f"\\multicolumn{{2}}{{l|}}{{{row[1]}}}"
+
+    cols = len(rows[-1]) # last row is a better mesure for column count
 
     compacted = []
     for row in range(len(rows)):
-        ending = f"\\cline{{2-{len(rows[row])}}}" if row not in sectionEnds and row != len(rows)-1 else "\\hline"
+        # logic for which column cline should start at
+        start = 2 if "multicolumn" in rows[row][1] else 3
+        start = 5 if row == 0 else start
+
+        ending = f"\\cline{{{start}-{cols}}}" if row not in sectionEnds and row != len(rows)-1 else "\\hline"
+        if row == 0:
+            pass
         compacted.append("\t\t\t" + " & ".join(rows[row]) + " \\\\ " + ending)
 
     rqguess = "rq2" if target == "base" else "rq3"
 
     preamble = f"""\\begin{{table}}[!ht]
-    \\begin{{center}}
-        \\caption{{Results for {image} - {target}}}
-        \\label{{{f"tab:res-{rqguess}-{image}{f"-{target}" if rqguess == "rq3" else ""}"}}}
+    \\caption{{Results for {image} - {target}}}
+    \\label{{{f"tab:res-{rqguess}-{image}{f"-{target}" if rqguess == "rq3" else ""}"}}}
+    \\begin{{adjustbox}}{{center}}
         \\begin{{tabular}}{{{f"|{"|".join(["l" for _ in range(cols)])}|"}}}
             \\hline
 """
     postamble = """        \\end{tabular}
-    \\end{center}
+    \\end{adjustbox}
 \\end{table}
 """
 
@@ -96,20 +121,15 @@ def collectRecalls(instance: dict) -> dict:
     for source in sources:
         tp = tps[source] if source in tps else 0
         fn = fns[source] if source in fns else 0
-        out[f"Recall ({source})"] = tp / (tp + fn) if tp + fn > 0 else 0
+        out[f"Recall---{source}"] = tp / (tp + fn) if tp + fn > 0 else 0
 
     return out
 
-def getTruth(recipe: str) -> dict:
-    global truths
+def getTruth(target: dict) -> dict:
+    # truths are true positives + false negatives for any result
+    scanner = list(target.keys())[0]
 
-    if recipe not in truths:
-
-        with open(f"out/{recipe}/truth.json", "r") as f:
-            gt = json.load(f)
-            truths[recipe] = gt
-
-    return truths[recipe]
+    return target[scanner]["tp_list"] + target[scanner]["fn_list"]
 
 def printLatex(results: dict) -> None:
     output = {}
@@ -128,12 +148,12 @@ def printLatex(results: dict) -> None:
             if distro not in output[lang][target]:
                 output[lang][target][distro] = {}
 
-            truth = getTruth(recipe)
+            truth = getTruth(results[recipe][target])
             total = len(truth)
-            perSource = {"Count": total, "Precision": "N/A", "Recall": total, }
+            perSource = {"Count": total, "Precision": "---", "Recall": total, }
             for entry in truth:
                 transformedSource = mergeSources[entry["source"]] if entry["source"] in mergeSources else entry["source"]
-                transformedSource = f"Recall ({transformedSource})"
+                transformedSource = f"Recall---{transformedSource}"
                 if transformedSource not in perSource:
                     perSource[transformedSource] = 0
                 perSource[transformedSource] += 1
@@ -170,8 +190,8 @@ def printLatex(results: dict) -> None:
                                 inv[measure] = {}
                             inv[measure][scanner] = scanners[scanner][measure]
 
-                    insideRows = [["", measure] + [inv[measure][scanner] if scanner in inv[measure] else "N/A" for scanner in scans] for measure in inv]
-                    insideRows[0][0] = f"\\multirow{{{len(insideRows)}}}{{4em}}{{{distro.capitalize()}}}"
+                    insideRows = [["", measure] + [inv[measure][scanner] if scanner in inv[measure] else "---" for scanner in scans] for measure in inv]
+                    insideRows[0][0] = f"\\multirow{{{len(insideRows)}}}{{3em}}{{{distro.capitalize()}}}"
 
                     rows.extend(insideRows)
                 latexTable(f, rows, lang, target)
