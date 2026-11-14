@@ -4,6 +4,7 @@ import json
 import os
 from imp import *
 import common
+import subprocess
 
 def beautify(df: list[str]) -> None:
     """Adds newlines between mismatching declarations to create groupings and make the dockerfile slightly more human-readable"""
@@ -85,6 +86,11 @@ def confounder(recipe: dict, confounders: dict) -> list[str]:
 def main() -> None:
     args = common.getArgs()
 
+    pullImages = "pull" in args
+
+    if not pullImages:
+        print("INFO: --pull arg not specified. Will still attempt to resolve image digests from local daemon.")
+
     with open("recipes.json", "r") as f:
         full = json.load(f)
         recipes = common.recipes(full)
@@ -105,6 +111,20 @@ def main() -> None:
             os.mkdir(truthpath)
         if not os.path.exists(sbompath):
             os.mkdir(sbompath)
+
+        # pull image and lock sha in dockerfile, unless --nopull is specified or image name already includes digest
+        if "@sha256:" not in recipe["base"] and recipe["base"] != "scratch":
+            if pullImages:
+                print("Pulling image", recipe["base"])
+                subprocess.run(["docker", "pull", recipe["base"]], stdout=subprocess.DEVNULL)
+                print("Image pulled")
+
+            list = subprocess.run(["docker", "image", "ls", "--digests", "--format", "json", recipe["base"]], capture_output=True)
+            try:
+                image = json.loads(list.stdout.decode())
+                recipe["base"] += f"@{image["Digest"]}"
+            except json.JSONDecodeError:
+                print("Failed to establish a digest for", recipe["base"])
 
         # store dockerfile in array
         df = [f"FROM {recipe["base"]} AS base"]
