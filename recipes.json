@@ -4,30 +4,30 @@
             {"image": "scratch"}
         ],
         "node": [
-            {"image": "node:slim", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
-            {"image": "node:alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
+            {"image": "node:26-slim", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
+            {"image": "node:26-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
         ],
         "python": [
-            {"image": "python:3.14-slim", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
-            {"image": "python:3.14-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
+            {"image": "python:3.15-slim", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
+            {"image": "python:3.15-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
         ],
         "go": [
-            {"image": "golang:1.26.6", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
-            {"image": "golang:1.26.6-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
+            {"image": "golang:1.27.4", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
+            {"image": "golang:1.27.4-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
         ],
         "maven": [
-            {"image": "maven:3-eclipse-temurin-26-noble", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
-            {"image": "maven:3-eclipse-temurin-26-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
+            {"image": "maven:3-eclipse-temurin-25-noble", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
+            {"image": "maven:3-eclipse-temurin-25-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
         ],
         "rust": [
-            {"image": "rust:1.97.1-slim", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
-            {"image": "rust:1.97.1-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
+            {"image": "rust:1.100.0-slim", "postfix": "debian", "confounders": ["extractdeb", "stripdeb"]},
+            {"image": "rust:1.100.0-alpine", "postfix": "alpine", "confounders": ["extractalpine", "stripalpine"]}
         ],
         "debian": [
-            {"image": "debian:13.7-slim", "postfix": "solo"}
+            {"image": "debian:13-slim", "postfix": "solo"}
         ],
         "alpine": [
-            {"image": "alpine:3.24.2", "postfix": "solo"}
+            {"image": "alpine:3.24", "postfix": "solo"}
         ]
     },
     "confounders": {
