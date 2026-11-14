@@ -44,9 +44,9 @@ def computeMatches(truth: list[dict], sbom: list[dict]) -> dict:
     return {"tp": truePositives, "fp": falsePositives, "fn": falseNegatives}
 
 def main() -> None:
-    spam = "--print" in argv
-    if spam:
-        argv.remove("--print")
+    args = common.getArgs()
+
+    spam = "--print" in args
 
     with open("recipes.json", "r") as f:
         full = json.load(f)

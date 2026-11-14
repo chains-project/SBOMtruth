@@ -39,6 +39,8 @@ def scout(path: str, name: str, target: str) -> None:
 scanners = [syft, trivy, sbomtool, bom, scout]
 
 def main() -> None:
+    common.getArgs() # strips argv of known args
+
     with open("recipes.json", "r") as f:
         full = json.load(f)
         recipes = common.recipes(full)

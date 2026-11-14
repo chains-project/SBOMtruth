@@ -65,6 +65,8 @@ def collectTruth(path: str) -> None:
         json.dump(truth, f, indent=4)
 
 def main() -> None:
+    common.getArgs() # strips argv of known args
+
     with open("recipes.json", "r") as f:
         full = json.load(f)
         recipes = common.recipes(full)

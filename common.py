@@ -2,6 +2,8 @@
 Common functions used in multiple files.
 """
 
+from sys import argv
+
 def _chain(chn: list, cf: str, confounders: dict) -> None:
     con = confounders[cf]
     if cf in chn:
@@ -51,11 +53,6 @@ def targets(recipe: dict, confounders: dict) -> list[str]:
             con = confounders[c]
             _targ(t, con, con["name"], confounders)
 
-    # out = []
-    # for c in t:
-    #     if c not in out:
-    #         out.append(c)
-
     return t
 
 def recipes(full: dict) -> list[dict]:
@@ -81,3 +78,15 @@ def recipes(full: dict) -> list[dict]:
             output.append(c)
 
     return output
+
+def getArgs():
+    argMap = {"--print": "spam", "--pull": "pull"}
+
+    out = []
+
+    for arg in argMap:
+        if arg in argv:
+            argv.remove(arg)
+            out.append(argMap[arg])
+
+    return out

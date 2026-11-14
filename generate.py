@@ -83,6 +83,8 @@ def confounder(recipe: dict, confounders: dict) -> list[str]:
     return output
 
 def main() -> None:
+    args = common.getArgs()
+
     with open("recipes.json", "r") as f:
         full = json.load(f)
         recipes = common.recipes(full)
