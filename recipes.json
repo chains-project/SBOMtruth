@@ -120,8 +120,14 @@
                 {"path": "empty", "target": "/app/.wh.package.json"},
                 {"path": "empty", "target": "/app/.wh.package-lock.json"},
                 {"path": "empty", "target": "/var/lib/dpkg/.wh.status"},
+                {"path": "empty", "target": "/lib/apk/db/.wh.installed"},
                 {"path": "empty", "target": "/app/.wh.Cargo.toml"},
-                {"path": "empty", "target": "/app/.wh.Cargo.lock"}
+                {"path": "empty", "target": "/app/.wh.Cargo.lock"},
+                {"path": "empty", "target": "/app/.wh.go.mod"},
+                {"path": "empty", "target": "/app/.wh.go.sum"},
+                {"path": "empty", "target": "/usr/local/lib/python3.15/site-packages/fake-python-package-1.2.3.dist-info/.wh.METADATA"},
+                {"path": "empty", "target": "/app/.wh.requirements.txt"},
+                {"path": "empty", "target": "/app/.wh.pom.xml"}
             ]
         },
         "extract": {
@@ -286,8 +292,14 @@
                 {"path": "package.json", "target": "/app/package.json"},
                 {"path": "package-lock.json", "target": "/app/package-lock.json"},
                 {"path": "dpkgstatus", "target": "/var/lib/dpkg/status"},
+                {"path": "apkinstalled", "target": "/lib/apk/db/installed"},
                 {"path": "Cargo.toml", "target": "/app/Cargo.toml"},
-                {"path": "Cargo.lock", "target": "/app/Cargo.lock"}
+                {"path": "Cargo.lock", "target": "/app/Cargo.lock"},
+                {"path": "go.mod", "target": "/app/go.mod"},
+                {"path": "go.sum", "target": "/app/go.sum"},
+                {"path": "pythonmetadata", "target": "/usr/local/lib/python3.15/site-packages/fake-python-package-1.2.3.dist-info/METADATA"},
+                {"path": "requirements.txt", "target": "/app/requirements.txt"},
+                {"path": "pom.xml", "target": "/app/pom.xml"}
             ]
         },
         {
