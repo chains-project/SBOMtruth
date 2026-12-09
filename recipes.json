@@ -268,7 +268,8 @@
             "deps": {
                 "npm": [
                     "five",
-                    "is-ten-thousand"
+                    "is-ten-thousand",
+                    "jsonwebtoken"
                 ]
             },
             "confounders": ["extract", "stripnpm", "fakenpm", "isolatenpm"]
@@ -279,7 +280,9 @@
             "deps": {
                 "python": [
                     "requests",
-                    "numpy"
+                    "numpy",
+                    "cryptography",
+                    "pyyaml"
                 ]
             },
             "confounders": ["extract", "fakepython", "strippython"]
@@ -307,7 +310,10 @@
             "base": "go",
             "deps": {
                 "go": [
-                    "github.com/cristalhq/jwt/v5"
+                    "github.com/cristalhq/jwt/v5",
+                    "github.com/alexflint/go-arg",
+                    "github.com/ijt/go-anytime",
+                    "github.com/valyala/fasthttp"
                 ]
             },
             "confounders": ["godep", "extract", "extractprep", "gobuild"]
@@ -318,7 +324,10 @@
             "deps": {
                 "maven": [
                     {"group": "com.google.http-client", "artifact": "google-http-client", "version": "2.2.0"},
-                    {"group": "org.apache.logging.log4j", "artifact": "log4j-api", "version": "2.26.1"}
+                    {"group": "org.apache.logging.log4j", "artifact": "log4j-api", "version": "2.26.1"},
+                    {"group": "com.alibaba.fastjson2", "artifact": "fastjson2", "version": "2.0.66"},
+                    {"group": "org.springframework", "artifact": "spring-context", "version": "7.1.0"},
+                    {"group": "org.yaml", "artifact": "snakeyaml", "version": "2.7"}
                 ]
             },
             "confounders": ["jardep", "mavendep", "extract", "extractprep", "mavenpackage"]
@@ -329,7 +338,10 @@
             "deps": {
                 "rust": [
                     {"package": "time", "version": "0.1.12"},
-                    {"package": "regex", "version": "0.1.41"}
+                    {"package": "regex", "version": "0.1.41"},
+                    {"package": "sha3", "version": "0.12.0"},
+                    {"package": "crc", "version": "3.4.0"},
+                    {"package": "pdf-inspector", "version": "1.27.2"}
                 ]
             },
             "confounders": ["rustdep", "extract", "extractprep", "rustbuild", "striprust"]
@@ -340,7 +352,10 @@
             "deps": {
                 "rust": [
                     {"package": "time", "version": "0.1.12"},
-                    {"package": "regex", "version": "0.1.41"}
+                    {"package": "regex", "version": "0.1.41"},
+                    {"package": "sha3", "version": "0.12.0"},
+                    {"package": "crc", "version": "3.4.0"},
+                    {"package": "pdf-inspector", "version": "1.27.2"}
                 ]
             },
             "run": {
@@ -355,7 +370,10 @@
             "base": "debian",
             "deps": {
                 "apt": [
-                    "imagemagick"
+                    "imagemagick",
+                    "ffmpeg",
+                    "openssl",
+                    "xz-utils"
                 ]
             },
             "run": {
@@ -370,7 +388,10 @@
             "base": "alpine",
             "deps": {
                 "apk": [
-                    "imagemagick"
+                    "imagemagick",
+                    "ffmpeg",
+                    "openssl",
+                    "xz"
                 ]
             },
             "confounders": ["extractalpine", "stripalpine", "extract"]
