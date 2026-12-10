@@ -59,7 +59,7 @@ def latexTable(f, rows, image, target) -> None:
     rqguess = "rq2" if target == "base" else "rq3"
 
     preamble = f"""\\begin{{table}}[!ht]
-    \\caption{{Results for {image} - {target}}}
+    \\caption{{{rqguess.upper()} results for {image}{f", {target}" if rqguess == "rq3" else ""}}}
     \\label{{{f"tab:res-{rqguess}-{image}{f"-{target}" if rqguess == "rq3" else ""}"}}}
     \\begin{{adjustbox}}{{center}}
         \\begin{{tabular}}{{{f"|{"|".join(["l" for _ in range(cols)])}|"}}}
@@ -190,7 +190,11 @@ def printLatex(results: dict) -> None:
                                 inv[measure] = {}
                             inv[measure][scanner] = scanners[scanner][measure]
 
-                    insideRows = [["", measure] + [inv[measure][scanner] if scanner in inv[measure] else "---" for scanner in scans] for measure in inv]
+                    # hack to sort apt and apk above other ecosystems in the results tables, mainly personal preference
+                    measures = [measure for measure in inv]
+                    measures[3:] = sorted(measures[3:], key=lambda x: "0" if ("apt" in x or "apk" in x) else x)
+
+                    insideRows = [["", measure] + [inv[measure][scanner] if scanner in inv[measure] else "---" for scanner in scans] for measure in measures]
                     insideRows[0][0] = f"\\multirow{{{len(insideRows)}}}{{3em}}{{{distro.capitalize()}}}"
 
                     rows.extend(insideRows)
