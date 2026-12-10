@@ -333,7 +333,7 @@
             "confounders": ["jardep", "mavendep", "extract", "extractprep", "mavenpackage"]
         },
         {
-            "name": "rust",
+            "name": "cargo",
             "base": "rust",
             "deps": {
                 "rust": [
@@ -347,7 +347,7 @@
             "confounders": ["rustdep", "extract", "extractprep", "rustbuild", "striprust"]
         },
         {
-            "name": "rust-auditable",
+            "name": "cargo-auditable",
             "base": "rust",
             "deps": {
                 "rust": [
